@@ -3,7 +3,12 @@
     {
       "entityType": "Project",
       "properties": {
-        "verifiedGithubMap": { "type": "string" }
+        "verifiedGithubMap": {
+          "type": "string"
+        },
+        "syncJournal": {
+          "type": "string"
+        }
       }
     }
   ]

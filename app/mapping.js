@@ -5,6 +5,7 @@ const entities = require('@jetbrains/youtrack-scripting-api/entities');
 const repos = require('./repos');
 const gh = require('./github');
 const merge = require('./merge');
+const journal = require('./journal');
 
 function deny(ctx, code, message) {
   ctx.response.code = code;
@@ -19,7 +20,9 @@ const statusEndpoint = {
     ctx.response.json({
       ok: true, project: repos.projectKey(ctx.project), repo,
       mapped: repo ? Object.keys(repos.readMap(ctx.project, repo)).length : 0,
-      enabled: ctx.settings.enabled === true
+      enabled: ctx.settings.enabled === true,
+      automatic: ctx.settings.autoLink === true,
+      journal: journal.get(ctx.project, repo)
     });
   }
 };

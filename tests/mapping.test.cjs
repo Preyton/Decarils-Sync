@@ -21,7 +21,7 @@ function fixture(options={}) {
   let report,code=200,reads=0;
   const exp={};
   vm.runInNewContext(source,{require:(id)=>id.includes('entities')?{Issue:{findById:k=>items[k]}}:
-    id==='./repos'?repos:id==='./merge'?merge:{listRepo:()=>{reads++;return options.remote===undefined?{7:remote()}:options.remote;}},
+    id==='./repos'?repos:id==='./merge'?merge:id==='./journal'?{get(){return {last:null,problems:{}}}}:{listRepo:()=>{reads++;return options.remote===undefined?{7:remote()}:options.remote;}},
     exports:exp});
   const ctx={project:p,currentUser:{hasPermission:k=>options.admin!==false&&['UPDATE_PROJECT','READ_ISSUE'].includes(k)},
     settings,request:{json:()=>options.body||({rows:options.rows||[{key:'TEST-1',url:url(7)}]})},

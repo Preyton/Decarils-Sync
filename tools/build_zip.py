@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 APP = ROOT / "app"
 FILES = (
     "manifest.json", "settings.json", "entity-extensions.json", "icon.svg",
-    "repos.js", "github.js", "merge.js", "mapping.js", "sync.js", "check.js",
+    "repos.js", "github.js", "merge.js", "mapping.js", "sync.js", "check.js", "source.js", "journal.js", "state.js",
     "widgets/mapping/index.html",
 )
 LICENSE_FILES = ("LICENSE", "NOTICE")
@@ -33,11 +33,12 @@ def inspect_sources():
     assert manifest["icon"] in selected
     for widget in manifest["widgets"]:
         assert "widgets/" + widget["indexPath"] in selected
-    for name in ("enabled", "syncText", "syncState"):
+    for name in ("enabled", "syncText", "syncState", "autoLink"):
         assert config[name]["default"] is False
     assert config["githubToken"]["format"] == "secret"
-    assert all(v["x-scope"] == "PROJECT" for v in config.values())
-    assert all("default" not in config[name] for name in ("githubToken", "writerGroup", "repository"))
+    assert config["youTrackReadToken"]["format"] == config["sharedGithubToken"]["format"] == "secret"
+    assert all(v["x-scope"] == ("GLOBAL" if k in ("autoLink", "youTrackReadToken", "sharedGithubToken", "sharedGithubRepositories") else "PROJECT") for k,v in config.items())
+    assert all("default" not in config[name] for name in ("githubToken", "youTrackReadToken", "sharedGithubToken", "writerGroup", "repository"))
     return manifest["version"], selected
 
 

@@ -1,6 +1,6 @@
 {
   "name": "decarils-sync",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "private": true,
   "description": "YouTrack app for synchronizing imported GitHub Issues",
   "license": "Apache-2.0",

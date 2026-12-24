@@ -18,10 +18,11 @@ function run({oldBody=old,newBody=old,remoteBody=old,oldTitle='T',newTitle='T',
     update:(ctx,p)=>{payloads.push(p);return true;}};
   const exp={};
   vm.runInNewContext(source,{require:(id)=>id.includes('entities')?{Issue:{onChange:r=>r}}:
-    id==='./github'?gh:id==='./repos'?r:m,exports:exp,console:{warn(){},log(){}}});
-  const issue={description:newBody,summary:newTitle,comments,addComment:t=>comments.push({text:t}),
+    id==='./github'?gh:id==='./repos'?r:id==='./source'?{}:id==='./journal'?{record(){}}:id==='./state'?require('../app/state'):m,exports:exp,console:{warn(){},log(){}}});
+  const fieldBefore={isResolved:reopened,name:reopened?'Closed':'Open'}, fieldAfter={isResolved:closed,name:closed?'Closed':'Open'};
+  const issue={description:newBody,summary:newTitle,comments,project:{findFieldByName:n=>n==='State'?{name:'State',typeName:'state[1]'}:null},fields:{State:fieldAfter,isChanged:n=>n==='State'&&(closed||reopened),oldValue:()=>fieldBefore},addComment:t=>comments.push({text:t}),
     isChanged:n=>n==='description'?oldBody!==newBody:oldTitle!==newTitle,
-    oldValue:n=>n==='description'?oldBody:oldTitle,becomesResolved:closed,becomesUnresolved:reopened,isResolved:closed};
+    oldValue:n=>n==='description'?oldBody:oldTitle,becomesResolved:false,becomesUnresolved:false,isResolved:false};
   const ctx={issue,currentUser:user,settings:{enabled:true,syncText:true,syncState:false,...settings},
     store:(k,v)=>store[k]=v,load:k=>store[k],invokeAsync:n=>{ctx.scheduled=n;}};
   if(exp.rule.guard(ctx))exp.rule.action(ctx);

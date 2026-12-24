@@ -96,4 +96,44 @@ function target(ctx) {
   return { repo: source.repo, number: source.number, id: row.githubId };
 }
 
-module.exports = { repository, fromUrl, readMap, validKey, projectKey, issueIdentity, permitted, mappingAdmin, visible, unrestricted, writer, target };
+// Добавляем только новую подтверждённую связь, не заменяя существующую карту.
+function addTarget(ctx, source, remote) {
+  const issue=ctx.issue, repo=repository(ctx.settings);
+  if (!writer(ctx) || ctx.settings.enabled !== true || !repo || !source || source.repo !== repo ||
+      !remote || remote.number !== source.number || !Number.isSafeInteger(remote.id) ||
+      remote.id <= 0 || remote.pull_request || !issueIdentity(issue)) return null;
+  const project=issue.project, key=projectKey(project)+'-'+issue.numberInProject;
+  if (!validKey(project, issue, key)) return null;
+  const rows=readMap(project,repo);
+  // Не заменяем повреждённую карту или карту от другого репозитория.
+  const raw=project.extensionProperties.verifiedGithubMap;
+  if (raw) {
+    try {
+      const current=JSON.parse(raw);
+      if (current.repo?.toLowerCase() !== repo.toLowerCase() ||
+          !current.rows || Array.isArray(current.rows) || typeof current.rows!=='object') return null;
+    } catch (e) { return null; }
+  }
+  if (hasOwn(rows,key)) {
+    const existing=target(ctx);
+    return existing && existing.number===source.number && existing.id===remote.id ? existing : null;
+  }
+  if (Object.values(rows).some(row=>row.githubId===remote.id || fromUrl(repo,row.url)?.number===source.number)) return null;
+  rows[key]={url:'https://github.com/'+repo+'/issues/'+source.number,githubId:remote.id,issueIdentity:issueIdentity(issue)};
+  project.extensionProperties.verifiedGithubMap=JSON.stringify({repo,rows});
+  return target(ctx);
+}
+function sharedAllowed(ctx) {
+  const settings=ctx.settings, repo=repository(settings);
+  const project=projectKey(ctx.issue?.project || ctx.project);
+  const allow=typeof settings?.sharedGithubRepositories==='string' ?
+    settings.sharedGithubRepositories.split(/[\s,;]+/).filter(Boolean) : [];
+  // Глобальный администратор разрешает конкретному проекту конкретный
+  // репозиторий; администратор проекта не может выбрать чужой репозиторий.
+  if (!repo || !project) return false;
+  const entries=allow.filter(item=>item.split('=')[0]===project);
+  return entries.length===1 && entries[0].split('=').length===2 &&
+    entries[0].split('=')[1].toLowerCase()===repo.toLowerCase();
+}
+
+module.exports = { repository, fromUrl, readMap, validKey, projectKey, issueIdentity, permitted, mappingAdmin, visible, unrestricted, writer, target, addTarget, sharedAllowed };

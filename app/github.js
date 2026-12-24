@@ -7,9 +7,9 @@ const repos = require('./repos');
 function canSync(ctx) { return ctx.settings?.enabled === true && !!repos.target(ctx); }
 
 function connection(ctx) {
-  // Токен принадлежит только текущему проекту. Общего секретного токена нет:
-  // администратор одного проекта не должен получать доступ к чужим репозиториям.
-  const token = ctx.settings.githubToken;
+  // Локальный токен имеет приоритет; общий доступ ограничен списком,
+  // которым управляет только глобальный администратор.
+  const token = ctx.settings.githubToken || (repos.sharedAllowed(ctx) ? ctx.settings.sharedGithubToken : null);
   if (!token) throw Error('GitHub token not configured');
   const c = new http.Connection('https://api.github.com');
   c.bearerAuth(token);
@@ -45,6 +45,17 @@ function request(ctx) {
   try { remote = parseResponse(connection(ctx).getSync(route(target), [])); }
   catch (error) { return null; }
   return identity(remote, target) ? remote : null;
+}
+
+// Поиск доступен только для исходной ссылки, полученной из REST YouTrack.
+function lookup(ctx, source) {
+  if (!source || source.repo !== repos.repository(ctx.settings) || !repos.writer(ctx)) return null;
+  try {
+    const item=parseResponse(connection(ctx).getSync(route(source), []));
+    return item && Number.isSafeInteger(item.id) && item.id>0 &&
+      item.number===source.number && !item.pull_request &&
+      repos.fromUrl(source.repo,item.html_url)?.number===source.number ? item : null;
+  } catch(e) { return null; }
 }
 
 function update(ctx, payload) {
@@ -87,4 +98,4 @@ function listRepo(ctx, repo) {
   return null;
 }
 
-module.exports = { canSync, request, update, listRepo };
+module.exports = { canSync, request, update, listRepo, lookup };

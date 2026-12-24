@@ -8,7 +8,7 @@
       "x-scope": "PROJECT"
     },
     "githubToken": {
-      "title": "GitHub: токен только этого репозитория (Issues: Read and write)",
+      "title": "GitHub: отдельный токен проекта (необязательно; Issues: Read and write)",
       "type": "string",
       "format": "secret",
       "x-scope": "PROJECT"
@@ -34,6 +34,34 @@
       "title": "Дополнительно: переносить закрытие и повторное открытие",
       "type": "boolean",
       "default": false,
+      "x-scope": "PROJECT"
+    },
+    "autoLink": {
+      "title": "Автоматически связывать новые импортированные задачи (одна настройка для всей установки)",
+      "type": "boolean",
+      "default": false,
+      "x-scope": "GLOBAL"
+    },
+    "youTrackReadToken": {
+      "title": "YouTrack: токен только для чтения исходных ссылок (общий для установки)",
+      "type": "string",
+      "format": "secret",
+      "x-scope": "GLOBAL"
+    },
+    "sharedGithubToken": {
+      "title": "GitHub: общий токен (необязательно; Issues: Read and write)",
+      "type": "string",
+      "format": "secret",
+      "x-scope": "GLOBAL"
+    },
+    "sharedGithubRepositories": {
+      "title": "GitHub: связи общего токена (PROJECT=owner/repo, через запятую)",
+      "type": "string",
+      "x-scope": "GLOBAL"
+    },
+    "stateField": {
+      "title": "Поле состояния для GitHub (пусто — State/Состояние; не Stage)",
+      "type": "string",
       "x-scope": "PROJECT"
     }
   }

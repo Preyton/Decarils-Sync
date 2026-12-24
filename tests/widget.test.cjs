@@ -7,7 +7,7 @@ const AsyncFunction = Object.getPrototypeOf(async function(){}).constructor;
 
 async function widget({enabled=false, repo='example/demo', issueCount=0}={}) {
   const elements={},calls=[];
-  for(const name of ['status','mode','run','result','reset','clear','confirm']) {
+  for(const name of ['status','health','mode','run','result','reset','clear','confirm']) {
     elements[name]={disabled:true,hidden:true,textContent:'',checked:false,handlers:{},
       addEventListener(event,fn){this.handlers[event]=fn;}};
   }

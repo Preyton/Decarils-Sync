@@ -27,10 +27,11 @@
 </head>
 <body>
   <h1>Decarils Sync</h1>
-  <p class="muted">GitHub Issues ↔ YouTrack · 0.4.0</p>
+  <p class="muted">GitHub Issues ↔ YouTrack · 0.4.1</p>
   <div class="card">
     <span class="badge" id="mode">Загрузка…</span>
     <p class="status" id="status" role="status">Получаем настройки проекта…</p>
+    <p id="health" class="muted" role="status"></p>
     <button id="run" disabled>Сверить и сохранить связи</button>
     <pre id="result" aria-live="polite" hidden></pre>
     <details class="reset" id="reset" hidden>
@@ -62,6 +63,11 @@
       const data = await host.fetchApp('mapping/status', {scope: true});
       if (!data.ok) throw Error(data.message || 'Нет доступа');
       mode.textContent = data.enabled ? 'Запись включена' : 'Запись выключена';
+      const last = data.journal?.last, problems = Object.entries(data.journal?.problems || {});
+      $('health').textContent = (data.automatic ? 'Автоматическая привязка включена. ' : 'Автоматическая привязка выключена. ') +
+        (last ? 'Последняя проверка: ' + last.key + ' · ' + new Date(last.time).toLocaleString() +
+          ' · ' + (last.ok ? 'успех' : 'ошибка') : 'В журнале пока нет записей.') +
+        (problems.length ? '\nПроблемные задачи: '+problems.map(([key,p])=>key+': '+p.reason).join('; ') : '');
       status.textContent = data.repo
         ? data.project + ' → ' + data.repo + ' · связей: ' + data.mapped
         : 'Не указан репозиторий. Откройте настройки приложения в проекте.';
