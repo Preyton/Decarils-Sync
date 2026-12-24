@@ -4,7 +4,7 @@
 
 An independent YouTrack app that sends changes to **existing, imported GitHub Issues**. YouTrack's continuous GitHub import provides the opposite direction.
 
-**Status:** 0.4.0 preview. Local simulations and packaging checks pass. The generalized build has not yet been tested end-to-end on a separate YouTrack installation.
+I use synchronization in my own work with GitHub and YouTrack and have tested changes both ways. Version 0.4.0 passes all 31 local tests. For new projects, follow the [setup guide](SETUP.md) and [test checklist](TESTING.md).
 
 ## Setup
 
