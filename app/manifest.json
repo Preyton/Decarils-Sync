@@ -1,0 +1,18 @@
+{
+  "name": "decarils-sync",
+  "title": "Decarils Sync: GitHub ↔ YouTrack",
+  "description": "Синхронизация уже импортированных GitHub Issues: критерии приёмки, заголовок, описание и опционально состояние.",
+  "version": "0.4.0",
+  "minYouTrackVersion": "2026.3.0",
+  "widgets": [
+    {
+      "key": "repository-map",
+      "name": "Decarils Sync",
+      "description": "Безопасное сопоставление импортированных задач",
+      "extensionPoint": "PROJECT_SETTINGS",
+      "indexPath": "mapping/index.html",
+      "permissions": ["UPDATE_PROJECT"]
+    }
+  ],
+  "icon": "icon.svg"
+}

@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Decarils Sync</title>
+  <style>
+    :root { color-scheme: light dark; --line: #8895ab55; --accent: #2878d6; }
+    body { font-family: system-ui, sans-serif; color: inherit; margin: 0; padding: 20px; max-width: 800px; }
+    h1 { margin: 0; font-size: 24px; font-weight: 680; }
+    h2 { font-size: 16px; }
+    p, li { line-height: 1.55; }
+    ul { padding-inline-start: 22px; }
+    .card { border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-block: 16px; }
+    .status { font-weight: 600; overflow-wrap: anywhere; }
+    .badge { display: inline-block; border: 1px solid var(--line); padding: 4px 8px; border-radius: 99px; font-size: 12px; }
+    button { border: 1px solid transparent; background: var(--accent); color: white; font: inherit; font-weight: 650; border-radius: 7px; padding: 10px 16px; cursor: pointer; }
+    button:disabled { opacity: .55; cursor: not-allowed; }
+    button:focus-visible { outline: 3px solid #94b9ff; outline-offset: 3px; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/1.55 system-ui, sans-serif; border-top: 1px solid var(--line); padding-top: 12px; margin: 16px 0 0; }
+    .secondary { background: transparent; color: inherit; border: 1px solid var(--line); }
+    .reset { margin-top: 16px; }
+    .reset label { display: block; font-size: 13px; margin-bottom: 8px; }
+    .muted { opacity: .85; font-size: 14px; }
+    @media (max-width: 420px) { body { padding: 12px; } button { width: 100%; } }
+  </style>
+</head>
+<body>
+  <h1>Decarils Sync</h1>
+  <p class="muted">GitHub Issues ↔ YouTrack · 0.4.0</p>
+  <div class="card">
+    <span class="badge" id="mode">Загрузка…</span>
+    <p class="status" id="status" role="status">Получаем настройки проекта…</p>
+    <button id="run" disabled>Сверить и сохранить связи</button>
+    <pre id="result" aria-live="polite" hidden></pre>
+    <details class="reset" id="reset" hidden>
+      <summary>Сбросить карту связей</summary>
+      <p class="muted">Если исходная связь изменилась и вы проверили её вручную, карту можно очистить. Задачи не будут удалены.</p>
+      <label><input type="checkbox" id="confirm"> Понимаю: придётся сверить и сохранить связи заново.</label>
+      <button id="clear" class="secondary" disabled>Очистить карту</button>
+    </details>
+  </div>
+  <h2>Что будет сделано?</h2>
+  <ul>
+    <li>Виджет прочитает штатные исходные ссылки задач YouTrack.</li>
+    <li>Проверит, что они относятся именно к выбранному репозиторию, а заголовки и описания новых связей совпадают.</li>
+    <li>Заменит карту проекта подтверждёнными связями; задачи и GitHub при этом не редактируются.</li>
+  </ul>
+  <p class="muted">Перед сверкой выключите запись в настройках приложения. После неё проверьте результат, затем включайте только нужные функции.</p>
+
+  <script type="module">
+    const $ = id => document.getElementById(id);
+    const status = $('status'), mode = $('mode'), button = $('run'), result = $('result');
+    const reset = $('reset'), clear = $('clear'), confirm = $('confirm');
+
+    function showResult(text) { result.hidden = false; result.textContent = text; }
+
+    try {
+      // YTApp — штатный API виджета YouTrack. Здесь нет токена GitHub:
+      // обращения к GitHub выполняются серверными модулями приложения.
+      const host = await YTApp.register();
+      const data = await host.fetchApp('mapping/status', {scope: true});
+      if (!data.ok) throw Error(data.message || 'Нет доступа');
+      mode.textContent = data.enabled ? 'Запись включена' : 'Запись выключена';
+      status.textContent = data.repo
+        ? data.project + ' → ' + data.repo + ' · связей: ' + data.mapped
+        : 'Не указан репозиторий. Откройте настройки приложения в проекте.';
+      button.disabled = !data.repo || data.enabled;
+      reset.hidden = !data.repo || data.enabled;
+      confirm.addEventListener('change', () => { clear.disabled = !confirm.checked || button.disabled; });
+      clear.addEventListener('click', async () => {
+        if (!confirm.checked || data.enabled || button.disabled) return;
+        clear.disabled = true; button.disabled = true;
+        try {
+          const report = await host.fetchApp('mapping/clear-map', { scope: true, method: 'POST', body: { confirm: true } });
+          if (!report.ok) throw Error(report.message || 'Не удалось очистить карту');
+          status.textContent = data.project + ' → ' + data.repo + ' · связей: 0';
+          showResult('Карта очищена. Задачи не изменены.');
+        } catch (error) { showResult('Не удалось: ' + String(error.message || error)); }
+        finally { confirm.checked = false; button.disabled = false; }
+      });
+
+      button.addEventListener('click', async () => {
+        button.disabled = true; clear.disabled = true; confirm.checked = false;
+        showResult('Читаю исходные ссылки…');
+        try {
+          const rows = [], seen = new Set();
+          const max = 750;
+          if (!/^[A-Za-z0-9_-]+$/.test(data.project)) throw Error('Неподдерживаемый код проекта');
+          let offset = 0;
+          while (true) {
+            // Читаем все страницы, включая возможную страницу ровно на границе.
+            // Неполную выборку не передаём на сохранение.
+            const count = Math.min(42, max + 1 - offset);
+            const issues = await host.fetchYouTrack('issues', {
+              query: {
+                query: 'project: {' + data.project + '}',
+                fields: 'id,idReadable,externalIssue(url)', '$top': count, '$skip': offset
+              }
+            });
+            if (!Array.isArray(issues) || issues.length > count) throw Error('Не получен корректный список');
+            if (offset + issues.length > max) throw Error('Более 750 задач. Карта не изменена.');
+            for (const issue of issues) {
+              if (!issue.id || seen.has(issue.id)) throw Error('Повтор в списке. Карта не изменена.');
+              seen.add(issue.id);
+              if (issue.externalIssue?.url) rows.push({key: issue.idReadable, url: issue.externalIssue.url});
+            }
+            if (issues.length < count) break;
+            offset += issues.length;
+          }
+          if (!rows.length) throw Error('У задач нет исходных ссылок. Сначала импортируйте их из GitHub.');
+          const report = await host.fetchApp('mapping/verify-map', { scope: true, method: 'POST', body: { rows } });
+          if (!report.ok) throw Error(report.message || 'Сопоставление не выполнено');
+          status.textContent = data.project + ' → ' + data.repo + ' · связей: ' + report.mapped;
+          showResult('Подтверждено: ' + report.mapped + ' из ' + rows.length + ' задач с исходными ссылками.\n' +
+            (report.examples.length ? 'Примеры: ' + report.examples.join(', ') + '\n' : '') +
+            (report.skipped.length
+              ? 'Не сопоставлены:\n' + report.skipped.map(row => row.key + ': ' + row.reason).join('\n')
+              : 'Несопоставленных источников нет.'));
+        } catch (error) { showResult('Не удалось: ' + String(error.message || error)); }
+        finally { button.disabled = false; }
+      });
+    } catch (error) {
+      mode.textContent = 'Недоступно';
+      status.textContent = 'Не удалось загрузить: ' + String(error.message || error);
+    }
+  </script>
+</body>
+</html>

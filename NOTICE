@@ -1,0 +1,6 @@
+Decarils Sync
+Copyright 2026 Decarils
+
+This project includes original code for the Decarils Sync app.
+It uses the public YouTrack scripting API and GitHub REST API.
+No JetBrains or GitHub source code is bundled in this distribution.

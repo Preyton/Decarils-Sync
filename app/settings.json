@@ -1,0 +1,40 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "repository": {
+      "title": "GitHub: владелец/репозиторий (например, example/demo)",
+      "type": "string",
+      "x-scope": "PROJECT"
+    },
+    "githubToken": {
+      "title": "GitHub: токен только этого репозитория (Issues: Read and write)",
+      "type": "string",
+      "format": "secret",
+      "x-scope": "PROJECT"
+    },
+    "writerGroup": {
+      "title": "YouTrack: точное имя доверенной группы пользователей для записи",
+      "type": "string",
+      "x-scope": "PROJECT"
+    },
+    "enabled": {
+      "title": "Разрешить запись в GitHub (синхронизация галочек)",
+      "type": "boolean",
+      "default": false,
+      "x-scope": "PROJECT"
+    },
+    "syncText": {
+      "title": "Дополнительно: переносить заголовок и полный текст",
+      "type": "boolean",
+      "default": false,
+      "x-scope": "PROJECT"
+    },
+    "syncState": {
+      "title": "Дополнительно: переносить закрытие и повторное открытие",
+      "type": "boolean",
+      "default": false,
+      "x-scope": "PROJECT"
+    }
+  }
+}

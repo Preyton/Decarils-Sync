@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="300" viewBox="0 0 1040 300" role="img" aria-labelledby="title subtitle">
+  <title id="title">Decarils Sync — GitHub and YouTrack</title>
+  <desc id="subtitle">A safe bridge for imported issues, with editable acceptance criteria.</desc>
+  <defs>
+    <linearGradient id="background" x2="1" y2="1"><stop stop-color="#142437"/><stop offset="1" stop-color="#172336"/></linearGradient>
+    <linearGradient id="line" x2="1"><stop stop-color="#78d8ba"/><stop offset="1" stop-color="#9abfff"/></linearGradient>
+  </defs>
+  <rect x="1" y="1" width="1038" height="298" rx="26" fill="url(#background)" stroke="#526680" stroke-width="2"/>
+  <rect x="36" y="35" width="80" height="80" rx="18" fill="#24384e"/>
+  <path d="M56 64h38m-10-10 10 10-10 10" fill="none" stroke="#78d8ba" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M96 88H58m10-10-10 10 10 10" fill="none" stroke="#9abfff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="140" y="70" font-family="system-ui,Segoe UI,sans-serif" fill="#edf6ff" font-size="38" font-weight="680">Decarils Sync</text>
+  <text x="141" y="106" font-family="system-ui,Segoe UI,sans-serif" fill="#afc7dc" font-size="19">Your issues. Two places. One verified link.</text>
+  <rect x="38" y="151" width="340" height="102" rx="15" fill="#20354b" stroke="#59778e"/>
+  <circle cx="68" cy="183" r="6" fill="#78d8ba"/>
+  <text x="87" y="190" font-family="system-ui,Segoe UI,sans-serif" fill="#edf6ff" font-size="24" font-weight="600">GitHub Issues</text>
+  <text x="60" y="226" font-family="system-ui,Segoe UI,sans-serif" fill="#b9cddd" font-size="16">Source issues and acceptance criteria</text>
+  <path d="M397 181h246m-11-10 11 10-11 10 M643 225H397m11-10-11 10 11 10" stroke="url(#line)" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="520" y="208" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" fill="#c6d9e8" font-size="14">Verified mapping</text>
+  <rect x="662" y="151" width="340" height="102" rx="15" fill="#20354b" stroke="#59778e"/>
+  <circle cx="692" cy="183" r="6" fill="#9abfff"/>
+  <text x="711" y="190" font-family="system-ui,Segoe UI,sans-serif" fill="#edf6ff" font-size="24" font-weight="600">YouTrack</text>
+  <text x="684" y="226" font-family="system-ui,Segoe UI,sans-serif" fill="#b9cddd" font-size="16">Workflows and everyday issue editing</text>
+</svg>
