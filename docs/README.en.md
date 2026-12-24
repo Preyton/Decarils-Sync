@@ -8,11 +8,13 @@ I use synchronization in my own work with GitHub and YouTrack and have tested ch
 
 ## Setup
 
-1. Use a disposable GitHub repository and a test YouTrack project. Enable the built-in continuous import from GitHub.
+1. Use a disposable GitHub repository and create an empty YouTrack project first (for example, Kanban with a short ID). Enable the built-in continuous import from GitHub and explicitly map the repository to this existing project. Check that the imported issue shows a **Source → GitHub** link.
 2. Upload the ZIP under **Administration → Apps**, attach it to the project.
 3. Configure the repository as `owner/repository`, a fine-grained GitHub token restricted to that repository (Issues: Read and write), and an exclusive YouTrack group of trusted writers. Writers must also have Update Issue permission.
 4. Keep writing disabled. Open **Project settings → Decarils Sync → verify and save mappings**. The widget and configuration labels are currently in Russian; see the [detailed setup guide](SETUP.md).
 5. Check an issue with the read-only `decarils-sync-check` action. Then enable writing and test with a single issue.
+
+**Troubleshooting:** On my YouTrack Cloud instance, automatically creating a project during import did not set the issue source link. Importing the same repository into an existing project worked. If the link is missing, keep write disabled; do not delete a working import just to troubleshoot. See [setup](SETUP.md).
 
 Checkboxes in one clearly named section are eligible:
 
