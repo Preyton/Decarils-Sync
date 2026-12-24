@@ -1,6 +1,6 @@
 # Decarils Sync
 
-[Русский README](../README.md) · [Install ZIP](../dist/Decarils-Sync-0.4.0.zip) · [Security](../SECURITY.md) · [Apache 2.0](../LICENSE)
+[Русский README](../README.md) · [Install ZIP](https://github.com/Preyton/Decarils-Sync/releases/download/v0.4.0-preview/Decarils-Sync-0.4.0.zip) · [Security](../SECURITY.md) · [Apache 2.0](../LICENSE)
 
 An independent YouTrack app that sends changes to **existing, imported GitHub Issues**. YouTrack's continuous GitHub import provides the opposite direction.
 
