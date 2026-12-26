@@ -1,0 +1,38 @@
+name: Mirror public Git refs to GitLab
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: decarils-sync-gitlab
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    if: >-
+      github.repository == 'Preyton/Decarils-Sync' &&
+      github.repository_id == '1510189280' &&
+      github.ref == 'refs/heads/main' &&
+      github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Read only the mirror script at the triggering main commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api -H 'Accept: application/vnd.github.raw+json' \
+            "repos/Preyton/Decarils-Sync/contents/.github/scripts/gitlab_mirror.py?ref=$GITHUB_SHA" \
+            > "$RUNNER_TEMP/gitlab_mirror.py"
+      - name: Mirror branches and tags without a build or checkout
+        env:
+          GITLAB_DEPLOY_KEY: ${{ secrets.GITLAB_DEPLOY_KEY }}
+        run: python3 -I -B "$RUNNER_TEMP/gitlab_mirror.py"
